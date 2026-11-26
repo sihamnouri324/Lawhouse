@@ -1,0 +1,10 @@
+Pour afficher une vidéo dans la première section:
+
+1) Ajoutez votre vidéo dans le dossier public.
+2) Renommez-la exactement:
+   law-video.mp4
+
+Le code est déjà prêt dans:
+src/components/Hero.js
+
+Si vous ne mettez pas la vidéo, le navigateur affichera seulement le fond sombre et le logo comme poster.

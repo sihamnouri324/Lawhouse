@@ -1,0 +1,17 @@
+1) Open XAMPP and start Apache + MySQL
+
+2) Open phpMyAdmin:
+   http://localhost/phpmyadmin
+
+3) Create database:
+   lawhouse
+
+4) In terminal:
+   cd backend-laravel-skeleton
+   composer install
+   php artisan key:generate
+   php artisan migrate:fresh --seed
+   php artisan serve --host=127.0.0.1 --port=8000
+
+5) Test:
+   http://127.0.0.1:8000/api/lawyers

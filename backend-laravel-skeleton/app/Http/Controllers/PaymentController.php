@@ -1,0 +1,8 @@
+<?php
+namespace App\Http\Controllers;
+use App\Models\Payment; use Illuminate\Http\Request; use Stripe\StripeClient;
+class PaymentController extends Controller {
+ private array $plans=['Basic'=>9900,'Pro'=>24900,'Premium'=>49900];
+ public function createIntent(Request $request){ $data=$request->validate(['plan'=>'required|in:Basic,Pro,Premium']); $amount=$this->plans[$data['plan']]; if(!env('STRIPE_SECRET')){ $payment=Payment::create(['user_id'=>$request->user()->id,'plan'=>$data['plan'],'amount'=>$amount,'status'=>'paid','provider'=>'demo']); $request->user()->update(['subscription_plan'=>$data['plan'],'subscription_status'=>'paid']); return ['message'=>'Paiement reçu en mode demo','demo'=>true,'payment'=>$payment]; } $stripe=new StripeClient(env('STRIPE_SECRET')); $intent=$stripe->paymentIntents->create(['amount'=>$amount,'currency'=>'mad','automatic_payment_methods'=>['enabled'=>true],'metadata'=>['user_id'=>$request->user()->id,'plan'=>$data['plan']]]); Payment::create(['user_id'=>$request->user()->id,'plan'=>$data['plan'],'amount'=>$amount,'provider_payment_id'=>$intent->id,'status'=>'pending']); return ['client_secret'=>$intent->client_secret]; }
+ public function confirm(Request $request){ $data=$request->validate(['payment_intent'=>'nullable|string','plan'=>'required|in:Basic,Pro,Premium']); $payment=Payment::where('provider_payment_id',$data['payment_intent']??'')->first(); if($payment){$payment->update(['status'=>'paid']);} $request->user()->update(['subscription_plan'=>$data['plan'],'subscription_status'=>'paid']); return ['message'=>'Paiement reçu. Abonnement activé.']; }
+}

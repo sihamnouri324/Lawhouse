@@ -1,0 +1,46 @@
+LAW HOUSE - RUN INSTRUCTIONS
+
+1) Backend Laravel
+------------------
+cd backend-laravel-skeleton
+composer install
+copy .env.example .env
+php artisan key:generate
+
+Make sure MySQL is running, then create database named: lawhouse
+If your MySQL uses port 3306 keep .env as it is.
+If your MySQL uses 3311, change DB_PORT=3311.
+
+php artisan migrate:fresh --seed
+php artisan serve
+
+Backend URL:
+http://127.0.0.1:8000
+Test API:
+http://127.0.0.1:8000/api/lawyers
+
+2) Frontend React
+-----------------
+Open a second terminal:
+npm install
+npm start
+
+Frontend URL:
+http://localhost:3000
+
+3) Demo accounts
+----------------
+Admin:
+admin@lawhouse.ma
+admin123456
+
+Lawyer example:
+mehdi@lawhouse.ma
+avocat123456
+
+Important:
+Keep BOTH terminals open:
+- Laravel backend terminal
+- React frontend terminal
+
+This version uses Bearer token authentication, so no CSRF cookie is required for login.

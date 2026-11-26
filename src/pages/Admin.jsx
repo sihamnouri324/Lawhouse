@@ -1,0 +1,14 @@
+import React,{useEffect,useState} from 'react';
+import toast from 'react-hot-toast';
+import PageShell from './PageShell';
+import api from '../api/axios';
+
+export default function Admin(){
+ const [users,setUsers]=useState([]); const [stats,setStats]=useState({clients:0,avocats:0,stagiaires:0,stages:0,appointments:0,subscribers:0});
+ const [form,setForm]=useState({name:'',email:'',specialty:'',city:'',phone:'',experience_years:0,available:true});
+ const load=async()=>{try{const [s,u]=await Promise.all([api.get('/admin/stats'),api.get('/admin/users')]); setStats(s.data); setUsers(u.data.data||[]);}catch(err){toast.error(err?.response?.data?.message||'Admin seulement ou serveur non connecté')}};
+ useEffect(()=>{load();},[]);
+ const add=async()=>{if(!form.name||!form.email||!form.specialty)return toast.error('Nom, email et spécialité obligatoires'); try{const {data}=await api.post('/admin/lawyers',form); toast.success(data.message); setForm({name:'',email:'',specialty:'',city:'',phone:'',experience_years:0,available:true}); load();}catch(err){toast.error(err?.response?.data?.message||'Erreur ajout avocat')}};
+ const remove=async(id)=>{try{await api.delete(`/admin/users/${id}`); toast.success('Utilisateur supprimé'); load();}catch(err){toast.error(err?.response?.data?.message||'Erreur suppression')}};
+ return <PageShell title="Administrateur" subtitle="Gestion réelle via Laravel: utilisateurs, avocats, stages, paiements et newsletter."><div className="grid md:grid-cols-6 gap-5 mb-8">{[['Clients',stats.clients],['Avocats',stats.avocats],['Stagiaires',stats.stagiaires],['RDV',stats.appointments],['Stages',stats.stages],['Newsletter',stats.subscribers]].map(x=><div className="card-dark p-6" key={x[0]}><p className="text-gray-400">{x[0]}</p><b className="text-4xl text-law-gold">{x[1]||0}</b></div>)}</div><div className="card-dark p-6 mb-8"><h2 className="text-2xl font-bold mb-4">Ajouter avocat</h2><div className="grid md:grid-cols-3 gap-3">{['name','email','specialty','city','phone','experience_years'].map(k=><input key={k} className="p-3 rounded-xl bg-white text-law-black" placeholder={k} value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})}/>) }<select className="p-3 rounded-xl bg-white text-law-black" value={form.available?'1':'0'} onChange={e=>setForm({...form,available:e.target.value==='1'})}><option value="1">Disponible</option><option value="0">Indisponible</option></select><button className="btn-gold" onClick={add}>Ajouter</button></div></div><div className="card-dark p-6"><h2 className="text-2xl font-bold mb-4">Utilisateurs</h2>{users.map(u=><div key={u.id} className="flex flex-col md:flex-row md:justify-between border-b border-white/10 py-3 gap-2"><span>{u.name} — {u.email} — <b className="text-law-gold">{u.role}</b></span>{u.role!=='admin'&&<button onClick={()=>remove(u.id)} className="text-red-300 text-left md:text-right">Supprimer</button>}</div>)}</div></PageShell>
+}

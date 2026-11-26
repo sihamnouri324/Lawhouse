@@ -1,0 +1,3 @@
+import React from 'react';
+import { sinistreTypes } from '../data';
+export default function InsuranceSection(){return <section className="section-padding bg-slate-950"><div className="container mx-auto px-4"><h2 className="text-4xl font-black text-gradient-gold text-center mb-10">Types de sinistres</h2><div className="grid md:grid-cols-4 gap-5">{sinistreTypes.map(s=><div key={s.title} className="relative h-56 rounded-3xl overflow-hidden group"><img src={s.img} alt={s.title} className="w-full h-full object-cover group-hover:scale-110 transition duration-700"/><div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"/><h3 className="absolute bottom-5 left-5 font-bold text-xl">{s.title}</h3></div>)}</div></div></section>}

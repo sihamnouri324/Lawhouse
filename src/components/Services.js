@@ -1,0 +1,10 @@
+import React,{useState} from 'react';
+import toast from 'react-hot-toast';
+import api from '../api/axios';
+import { motion } from 'framer-motion';
+const services=[
+ {t:'Innovation juridique',img:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1000&q=80',d:'Recherche de solutions juridiques modernes.'},
+ {t:'IA juridique',img:'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1000&q=80',d:'Orientation intelligente avant de parler à un avocat.'},
+ {t:'Protection juridique',img:'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1000&q=80',d:'Sécurité, contrats et accompagnement continu.'}
+];
+export default function Services(){const [email,setEmail]=useState(''); const sub=async e=>{e.preventDefault(); if(!email.includes('@')) return toast.error('Veuillez saisir un email valide'); try{const {data}=await api.post('/newsletter/subscribe',{email}); toast.success(data.message || 'Inscription réussie. Vous recevrez nos nouveautés.'); setEmail('');}catch(err){toast.error(err?.response?.data?.message || 'Erreur serveur')}}; return <section className="section-padding bg-gradient-to-b from-law-black to-slate-950"><div className="container mx-auto px-4"><h2 className="text-4xl font-black text-center text-gradient-gold mb-12">Services intelligents</h2><div className="grid md:grid-cols-3 gap-7">{services.map((s,i)=><motion.div key={s.t} whileHover={{y:-8}} className="card-dark overflow-hidden"><img src={s.img} alt={s.t} className="h-52 w-full object-cover"/><div className="p-6"><h3 className="text-2xl font-bold">{s.t}</h3><p className="text-gray-300 mt-3">{s.d}</p></div></motion.div>)}</div><form onSubmit={sub} className="mt-12 max-w-2xl mx-auto flex flex-col md:flex-row gap-3 bg-white/5 p-4 rounded-2xl border border-law-gold/20"><input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Votre email pour recevoir les nouveautés" className="flex-1 rounded-xl px-4 py-3 bg-white text-law-black outline-none"/><button className="btn-gold">S'abonner</button></form></div></section>}
